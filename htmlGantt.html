@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gantt Ejecutivo - Interactivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --header-bg: #194388;
+            --day-bg: #194388;
+            --task-bg: #194388;
+            --task-bg-alt: #123163;
+            --text-main: #000000;
+            --grid-line: #DADADA;
+            --weekend-bg: #f1f5f9;
+            --hoy-color: #E4032C;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            padding-bottom: 60px;
+        }
+
+        .top-banner {
+            background-color: var(--header-bg);
+            padding: 30px 40px;
+            color: #FFFFFF;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .title-container { flex-grow: 1; text-align: center; }
+        .dept-tag {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .title-container h1 { font-size: 32px; font-weight: 600; margin-bottom: 5px; }
+        .title-container p { color: #DADADA; font-size: 15px; }
+        .spacer { width: 150px; }
+
+        /* Barra de controles / filtros */
+        .controls-bar {
+            max-width: 1400px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .filter-btn, .search-input, .select-input {
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            padding: 7px 14px;
+            border: 1px solid var(--grid-line);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+        .filter-btn:hover { background: #f8fafc; }
+        .filter-btn.active {
+            background: var(--header-bg);
+            color: #fff;
+            border-color: var(--header-bg);
+        }
+        .btn-print {
+            background: #123163;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-print:hover { background: #0d2347; }
+
+        /* Contenedor del Gantt */
+        .gantt-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .gantt-grid {
+            display: grid;
+            gap: 10px 3px;
+            position: relative;
+            min-width: 1100px;
+            padding-bottom: 20px;
+        }
+
+        .grid-lines-container {
+            position: absolute;
+            top: 48px;
+            bottom: 0;
+            left: 323px;
+            right: 0;
+            display: grid;
+            pointer-events: none;
+            z-index: 0;
+            border-left: 1px solid var(--grid-line);
+        }
+        .grid-vertical-line { border-right: 1px solid var(--grid-line); height: 100%; }
+        .grid-vertical-line.weekend { background-color: var(--weekend-bg); }
+
+        .empty-header {
+            grid-column: 1 / 2;
+            background-color: #FFFFFF;
+            margin-right: 12px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            padding-left: 10px;
+        }
+
+        .day-header {
+            background-color: var(--day-bg);
+            color: #FFFFFF;
+            text-align: center;
+            padding: 8px 2px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .day-header span { font-size: 13px; font-weight: 700; }
+        .day-header.weekend { background-color: var(--grid-line); color: var(--text-main); }
+        .day-header.is-today { background-color: var(--hoy-color); }
+
+        .section-header {
+            grid-column: 1 / -1;
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 700;
+            padding: 9px 15px;
+            border-radius: 6px;
+            margin-top: 8px;
+            z-index: 2;
+            font-size: 13px;
+            border-left: 4px solid var(--header-bg);
+        }
+
+        .task-label {
+            grid-column: 1 / 2;
+            background-color: var(--task-bg);
+            color: #FFFFFF;
+            border-radius: 6px;
+            padding: 0 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-right: 12px;
+            height: 44px;
+            z-index: 2;
+            font-size: 12px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .task-label:hover { transform: translateX(2px); opacity: 0.95; }
+        .task-label.alt { background-color: var(--task-bg-alt); }
+
+        .task-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 215px;
+        }
+        .task-dates {
+            font-size: 10px;
+            background: rgba(0,0,0,0.22);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .bar-track {
+            position: relative;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+            padding: 0 2px;
+        }
+
+        .bar {
+            height: 22px;
+            border-radius: 11px;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: filter 0.15s;
+        }
+        .bar:hover { filter: brightness(1.1); }
+        .bar-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.28);
+            border-right: 2px solid rgba(255,255,255,0.6);
+        }
+        .bar-text {
+            position: relative;
+            z-index: 2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Línea de HOY */
+        .hoy-indicator {
+            position: absolute;
+            top: 44px;
+            bottom: 0;
+            border-left: 2px dashed var(--hoy-color);
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .hoy-text {
+            background: #FFFFFF;
+            color: var(--hoy-color);
+            font-weight: 700;
+            font-size: 11px;
+            padding: 1px 7px;
+            border: 1px solid var(--hoy-color);
+            border-radius: 10px;
+            margin-bottom: -10px;
+            transform: translateX(-50%);
+        }
+
+        /* Leyenda */
+        .legend-container {
+            max-width: 1400px;
+            margin: 35px auto 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--grid-line);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .legend-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        .legend { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #FFFFFF;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--grid-line);
+            cursor: pointer;
+        }
+        .legend-color { width: 12px; height: 12px; border-radius: 50%; }
+
+        /* Modal de detalle */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-card {
+            background: #fff;
+            border-radius: 10px;
+            max-width: 460px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+            border-top: 5px solid var(--header-bg);
+        }
+        .modal-card h3 { font-size: 18px; margin-bottom: 10px; color: var(--header-bg); }
+        .modal-row { font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .modal-notes {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #334155;
+        }
+        .modal-close {
+            margin-top: 18px;
+            width: 100%;
+            padding: 8px;
+            background: var(--header-bg);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .controls-bar, .modal-overlay { display: none !important; }
+            body { zoom: 0.65 !important; padding-bottom: 0; }
+            .gantt-wrapper, .legend-container { max-width: none !important; width: 100% !important; overflow: visible !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-banner">
+        <div class="logo-container">
+            <img src="logoU.png" alt="Logo Unifrutti" style="height: 80px;"
+                 onerror="this.onerror=null; this.outerHTML='<span style=\'color:#FFFFFF; font-weight:700; font-size:22px;\'>unifrutti</span>';">
+        </div>
+        <div class="title-container">
+            <div class="dept-tag" id="projectDept">TI / SISTEMAS & OPERACIONES</div>
+            <h1 id="projectTitle">Cronograma de Actividades</h1>
+            <p id="projectSubtitle">Seguimiento Operativo</p>
+        </div>
+        <div class="spacer"></div>
+    </header>
+
+    <!-- Filtros interactivos -->
+    <div class="controls-bar">
+        <div class="filter-group">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar actividad...">
+            <select id="ownerFilter" class="select-input">
+                <option value="ALL">Todos los responsables</option>
+            </select>
+            <select id="statusFilter" class="select-input">
+                <option value="ALL">Todos los estados</option>
+                <option value="Completado">Completado</option>
+                <option value="En Progreso">En Progreso</option>
+                <option value="Pendiente">Pendiente</option>
+            </select>
+        </div>
+        <button class="filter-btn btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="gantt-wrapper">
+        <div class="gantt-grid" id="ganttGrid"></div>
+    </div>
+
+    <div class="legend-container">
+        <div class="legend-title">Responsables (clic para filtrar)</div>
+        <div class="legend" id="legendBox"></div>
+    </div>
+
+    <!-- Modal de detalle -->
+    <div class="modal-overlay" id="taskModal" onclick="if(event.target === this) closeModal()">
+        <div class="modal-card">
+            <h3 id="modalTitle">Actividad</h3>
+            <div class="modal-row"><strong>Fase:</strong> <span id="modalPhase"></span></div>
+            <div class="modal-row"><strong>Responsable:</strong> <span id="modalOwner"></span></div>
+            <div class="modal-row"><strong>Fechas:</strong> <span id="modalDates"></span></div>
+            <div class="modal-row"><strong>Estado:</strong> <span id="modalStatus"></span></div>
+            <div class="modal-row"><strong>Avance:</strong> <span id="modalProgress"></span></div>
+            <div class="modal-notes" id="modalNotes"></div>
+            <button class="modal-close" onclick="closeModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. CONFIGURACIÓN PRINCIPAL (SOLO EDITA AQUÍ TUS DATOS)
+        // ============================================================
+        const CONFIG = {
+            dept: "GH - GESTIÓN HUMANA",
+            title: "Cronograma de Migración a FRUSYS",
+            subtitle: "Programación Operativa - Abril 2026",
+            startDate: "2026-04-08", // Fecha de inicio del tablero (YYYY-MM-DD)
+            endDate: "2026-04-30",   // Fecha de fin del tablero (YYYY-MM-DD)
+            // Si quieres fijar la línea de HOY para pruebas, pon una fecha "2026-04-14".
+            // Si lo dejas en null, usará automáticamente la fecha real de hoy.
+            customToday: null
+        };
+
+        // Colores por responsable
+        const OWNERS = {
+            "Jairo Fernandez": "#194388",
+            "Lucia Pongo": "#E4032C",
+            "Miguel Portocarrero": "#64748b"
+        };
+
+        // Lista de actividades (agrega o modifica todas las que necesites)
+        const TASKS = [
+            {
+                phase: "FASE 1: Procesamiento y Carga - Mes de ENERO",
+                name: "1. Trabajadores (Datos, Contratos)",
+                owner: "Jairo Fernandez",
+                start: "2026-04-09",
+                end: "2026-04-10",
+                progress: 100,
+                status: "Completado",
+                notes: "Carga masiva de fichas, asignaciones y contratos vigentes de enero."
+            },
+            {
+                phase: "FASE 1: Procesamiento y Carga - Mes de ENERO",
+                name: "2. Config. Conceptos Planilla",
+                owner: "Miguel Portocarrero",
+                start: "2026-04-09",
+                end: "2026-04-10",
+                progress: 80,
+                status: "En Progreso",
+                notes: "Validación de haberes, descuentos y aportes en FRUSYS."
+            },
+            {
+                phase: "FASE 1: Procesamiento y Carga - Mes de ENERO",
+                name: "3. Procesamiento de Tareo",
+                owner: "Lucia Pongo",
+                start: "2026-04-13",
+                end: "2026-04-14",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Sincronización de asistencias y horas extras."
+            },
+            {
+                phase: "FASE 1: Procesamiento y Carga - Mes de ENERO",
+                name: "4. Cálculo Final de Planilla",
+                owner: "Miguel Portocarrero",
+                start: "2026-04-15",
+                end: "2026-04-17",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Ejecución de cierre y cuadre contra sistema anterior."
+            },
+            {
+                phase: "FASE 2: Procesamiento Unificado - FEBRERO Y MARZO",
+                name: "1. Trabajadores (Datos, Contratos)",
+                owner: "Jairo Fernandez",
+                start: "2026-04-20",
+                end: "2026-04-21",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Actualización de altas, bajas y renovaciones."
+            },
+            {
+                phase: "FASE 2: Procesamiento Unificado - FEBRERO Y MARZO",
+                name: "2. Procesamiento de Tareo",
+                owner: "Lucia Pongo",
+                start: "2026-04-22",
+                end: "2026-04-23",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Consolidado de marcaciones Feb/Mar."
+            },
+            {
+                phase: "FASE 2: Procesamiento Unificado - FEBRERO Y MARZO",
+                name: "3. Config. Conceptos Planilla",
+                owner: "Miguel Portocarrero",
+                start: "2026-04-24",
+                end: "2026-04-27",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Ajustes de conceptos extraordinarios y feriados."
+            },
+            {
+                phase: "FASE 2: Procesamiento Unificado - FEBRERO Y MARZO",
+                name: "4. Cálculo Final de Planilla",
+                owner: "Miguel Portocarrero",
+                start: "2026-04-28",
+                end: "2026-04-29",
+                progress: 0,
+                status: "Pendiente",
+                notes: "Cierre definitivo de migración."
+            }
+        ];
+
+        // ============================================================
+        // 2. MOTOR DEL GANTT (NO NECESITAS MODIFICAR DE AQUÍ PARA ABAJO)
+        // ============================================================
+        const parseDate = str => new Date(str + "T00:00:00");
+        const formatShort = d => d.toLocaleDateString("es-PE", { day: "2-digit", month: "short" });
+        const dayNames = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+
+        function getDaysArray(startStr, endStr) {
+            const arr = [];
+            let dt = parseDate(startStr);
+            const end = parseDate(endStr);
+            while (dt <= end) {
+                arr.push(new Date(dt));
+                dt.setDate(dt.getDate() + 1);
+            }
+            return arr;
+        }
+
+        function initFilters() {
+            document.getElementById("projectDept").textContent = CONFIG.dept;
+            document.getElementById("projectTitle").textContent = CONFIG.title;
+            document.getElementById("projectSubtitle").textContent = CONFIG.subtitle;
+
+            const ownerSelect = document.getElementById("ownerFilter");
+            const legendBox = document.getElementById("legendBox");
+
+            Object.keys(OWNERS).forEach(owner => {
+                const opt = document.createElement("option");
+                opt.value = owner;
+                opt.textContent = owner;
+                ownerSelect.appendChild(opt);
+
+                const item = document.createElement("div");
+                item.className = "legend-item";
+                item.innerHTML = `<div class="legend-color" style="background:${OWNERS[owner]}"></div> ${owner}`;
+                item.onclick = () => {
+                    ownerSelect.value = (ownerSelect.value === owner) ? "ALL" : owner;
+                    renderGantt();
+                };
+                legendBox.appendChild(item);
+            });
+
+            document.getElementById("searchInput").addEventListener("input", renderGantt);
+            ownerSelect.addEventListener("change", renderGantt);
+            document.getElementById("statusFilter").addEventListener("change", renderGantt);
+        }
+
+        function renderGantt() {
+            const grid = document.getElementById("ganttGrid");
+            grid.innerHTML = "";
+
+            const days = getDaysArray(CONFIG.startDate, CONFIG.endDate);
+            const totalDays = days.length;
+            const startObj = parseDate(CONFIG.startDate);
+
+            grid.style.gridTemplateColumns = `320px repeat(${totalDays}, minmax(42px, 1fr))`;
+
+            // Líneas de fondo
+            const linesContainer = document.createElement("div");
+            linesContainer.className = "grid-lines-container";
+            linesContainer.style.gridTemplateColumns = `repeat(${totalDays}, 1fr)`;
+
+            days.forEach((d, idx) => {
+                const line = document.createElement("div");
+                const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                line.className = "grid-vertical-line" + (isWeekend ? " weekend" : "");
+                if (idx === totalDays - 1) line.style.borderRight = "none";
+                linesContainer.appendChild(line);
+            });
+            grid.appendChild(linesContainer);
+
+            // Cabecera
+            const emptyHead = document.createElement("div");
+            emptyHead.className = "empty-header";
+            emptyHead.textContent = "ACTIVIDADES";
+            grid.appendChild(emptyHead);
+
+            const todayObj = CONFIG.customToday ? parseDate(CONFIG.customToday) : new Date();
+            todayObj.setHours(0, 0, 0, 0);
+
+            let todayIndex = -1;
+            days.forEach((d, idx) => {
+                const head = document.createElement("div");
+                const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                const isToday = d.getTime() === todayObj.getTime();
+                if (isToday) todayIndex = idx;
+
+                head.className = "day-header" + (isWeekend ? " weekend" : "") + (isToday ? " is-today" : "");
+                const dayNum = String(d.getDate()).padStart(2, "0");
+                head.innerHTML = `${dayNames[d.getDay()]}<span>${dayNum}</span>`;
+                grid.appendChild(head);
+            });
+
+            // Filtrado
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            const ownerVal = document.getElementById("ownerFilter").value;
+            const statusVal = document.getElementById("statusFilter").value;
+
+            const filtered = TASKS.filter(t => {
+                const matchSearch = t.name.toLowerCase().includes(search) || t.phase.toLowerCase().includes(search);
+                const matchOwner = ownerVal === "ALL" || t.owner === ownerVal;
+                const matchStatus = statusVal === "ALL" || t.status === statusVal;
+                return matchSearch && matchOwner && matchStatus;
+            });
+
+            // Renderizar agrupado por fase
+            let currentPhase = "";
+            let rowIndex = 0;
+
+            filtered.forEach(task => {
+                if (task.phase !== currentPhase) {
+                    currentPhase = task.phase;
+                    const sec = document.createElement("div");
+                    sec.className = "section-header";
+                    sec.textContent = "📁 " + currentPhase;
+                    grid.appendChild(sec);
+                }
+
+                const tStart = parseDate(task.start);
+                const tEnd = parseDate(task.end);
+                const diffStart = Math.round((tStart - startObj) / 86400000);
+                const duration = Math.round((tEnd - tStart) / 86400000) + 1;
+
+                const colStart = Math.max(0, diffStart) + 2;
+                const colEnd = Math.min(totalDays, diffStart + duration) + 2;
+
+                const label = document.createElement("div");
+                label.className = "task-label" + (rowIndex % 2 === 1 ? " alt" : "");
+                label.innerHTML = `
+                    <span class="task-name" title="${task.name}">${task.name}</span>
+                    <span class="task-dates">${formatShort(tStart)} - ${formatShort(tEnd)}</span>
+                `;
+                label.onclick = () => openModal(task, duration);
+                grid.appendChild(label);
+
+                if (colEnd > colStart) {
+                    const track = document.createElement("div");
+                    track.className = "bar-track";
+                    track.style.gridColumn = `${colStart} / ${colEnd}`;
+
+                    const color = OWNERS[task.owner] || "#194388";
+                    const bar = document.createElement("div");
+                    bar.className = "bar";
+                    bar.style.backgroundColor = color;
+                    bar.title = `${task.owner} | ${duration} días | ${task.progress}%`;
+                    bar.innerHTML = `
+                        <div class="bar-progress" style="width:${task.progress}%"></div>
+                        <span class="bar-text">${task.progress}%</span>
+                    `;
+                    bar.onclick = () => openModal(task, duration);
+                    track.appendChild(bar);
+                    grid.appendChild(track);
+
+                    if (colEnd < totalDays + 2) {
+                        const spacer = document.createElement("div");
+                        spacer.style.gridColumn = `${colEnd} / -1`;
+                        grid.appendChild(spacer);
+                    }
+                } else {
+                    const spacer = document.createElement("div");
+                    spacer.style.gridColumn = `2 / -1`;
+                    grid.appendChild(spacer);
+                }
+
+                rowIndex++;
+            });
+
+            // Línea de HOY si cae dentro del rango
+            if (todayIndex >= 0) {
+                const hoyLine = document.createElement("div");
+                hoyLine.className = "hoy-indicator";
+                hoyLine.style.left = `calc(323px + ((100% - 323px) / ${totalDays}) * ${todayIndex + 0.5})`;
+                hoyLine.innerHTML = `<div class="hoy-text">HOY</div>`;
+                grid.appendChild(hoyLine);
+            }
+        }
+
+        function openModal(task, duration) {
+            document.getElementById("modalTitle").textContent = task.name;
+            document.getElementById("modalPhase").textContent = task.phase;
+            document.getElementById("modalOwner").textContent = task.owner;
+            document.getElementById("modalDates").textContent = `${task.start} al ${task.end} (${duration} días)`;
+            document.getElementById("modalStatus").textContent = task.status;
+            document.getElementById("modalProgress").textContent = `${task.progress}%`;
+            document.getElementById("modalNotes").textContent = task.notes || "Sin observaciones.";
+            document.getElementById("taskModal").classList.add("show");
+        }
+
+        function closeModal() {
+            document.getElementById("taskModal").classList.remove("show");
+        }
+
+        initFilters();
+        renderGantt();
+    </script>
+</body>
+</html>
