@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gantt Centralización de RR.HH en Frusys - Olmos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --brand-blue: #1e4587;
+            --brand-blue-dark: #153263;
+            --brand-red: #e11d2a;
+            --status-green: #0f7648;
+            --status-green-bg: #ecfdf5;
+            --status-amber: #b45309;
+            --status-amber-bg: #fffbeb;
+            --status-blue-bg: #eff6ff;
+            --status-slate: #475569;
+            --status-slate-bg: #f1f5f9;
+
+            --weekend-bg: #f8fafc;
+            --weekend-stripe: repeating-linear-gradient(
+                -45deg,
+                #f8fafc,
+                #f8fafc 6px,
+                #f1f5f9 6px,
+                #f1f5f9 12px
+            );
+            --hoy-color: #e11d2a;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            padding-bottom: 50px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header superior */
+        .top-banner {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 160px;
+        }
+
+        .logo-divider {
+            width: 1px;
+            height: 28px;
+            background: var(--border-color);
+        }
+
+        .title-container {
+            flex-grow: 1;
+        }
+
+        .dept-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--status-blue-bg);
+            color: var(--brand-blue);
+            border: 1px solid #bfdbfe;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .title-container h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .title-container p {
+            color: var(--text-muted);
+            font-size: 12.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn-primary {
+            background: var(--brand-blue);
+            color: #ffffff;
+            border-color: var(--brand-blue);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-blue-dark);
+            border-color: var(--brand-blue-dark);
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            max-width: 1480px;
+            margin: 20px auto 0;
+            padding: 0 24px;
+        }
+
+        /* Tarjetas KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+
+        .kpi-value-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .kpi-value.green { color: var(--status-green); }
+        .kpi-value.amber { color: var(--status-amber); }
+        .kpi-value.blue { color: var(--brand-blue); }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .kpi-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .kpi-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-blue), #2563eb);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Barra de herramientas */
+        .toolbar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-control {
+            font-family: inherit;
+            font-size: 12.5px;
+            padding: 7px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input-control:focus {
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 3px rgba(30, 69, 135, 0.1);
+        }
+
+        .search-box {
+            min-width: 230px;
+        }
+
+        .date-range-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-left: 4px;
+        }
+
+        /* Tarjeta principal del Gantt */
+        .gantt-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .gantt-grid {
+            display: grid;
+            position: relative;
+            width: max-content;
+            min-width: 100%;
+        }
+
+        /* Líneas verticales de fondo */
+        .grid-lines-container {
+            position: absolute;
+            top: 56px;
+            bottom: 0;
+            display: grid;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-vertical-line {
+            border-right: 1px solid #edf2f7;
+            height: 100%;
+        }
+
+        .grid-vertical-line.weekend {
+            background: var(--weekend-stripe);
+        }
+
+        /* Cabecera de columnas */
+        .header-cell {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--bg-surface);
+            border-bottom: 2px solid var(--border-color);
+            height: 56px;
+            display: flex;
+            align-items: center;
+        }
+
+        .empty-header {
+            grid-column: 1 / 2;
+            padding: 0 16px;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+        }
+
+        .day-header {
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            border-right: 1px solid #edf2f7;
+            padding: 4px 2px;
+            background: var(--bg-surface);
+        }
+
+        .day-header .d-name {
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .day-header .d-num {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .day-header .d-month {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .day-header.weekend {
+            background: #f1f5f9;
+        }
+
+        .day-header.is-today {
+            background: var(--brand-red);
+            border-right-color: var(--brand-red);
+        }
+
+        .day-header.is-today .d-name,
+        .day-header.is-today .d-num,
+        .day-header.is-today .d-month {
+            color: #ffffff;
+        }
+
+        /* Cabecera de Fase */
+        .section-header {
+            grid-column: 1 / -1;
+            background: #f1f5f9;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 3;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s;
+        }
+
+        .section-header:hover {
+            background: #e2e8f0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section-chevron {
+            display: inline-block;
+            width: 14px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            transition: transform 0.2s;
+        }
+
+        .section-header.collapsed .section-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .section-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .phase-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+        }
+
+        /* Fila de tarea */
+        .task-label {
+            grid-column: 1 / 2;
+            padding: 8px 14px 8px 16px;
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 50px;
+            background: var(--bg-surface);
+            z-index: 2;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.12s;
+        }
+
+        .task-label::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent-color, var(--brand-blue));
+        }
+
+        .task-label:hover {
+            background: #f8fafc;
+        }
+
+        .task-label.alt {
+            background: #fcfdff;
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .task-sub {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .task-dates {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 3px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Pista y barra del Gantt */
+        .bar-row-bg {
+            border-bottom: 1px solid #edf2f7;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            padding: 0 4px;
+        }
+
+        .bar {
+            height: 26px;
+            width: 100%;
+            border-radius: 6px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        .bar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            filter: brightness(1.05);
+        }
+
+        .bar.open-end {
+            border-top-right-radius: 2px;
+            border-bottom-right-radius: 2px;
+            mask-image: linear-gradient(to right, black 70%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%);
+        }
+
+        .bar-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.25);
+            border-right: 2px solid rgba(255, 255, 255, 0.65);
+        }
+
+        .bar-text {
+            position: relative;
+            z-index: 2;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+            white-space: nowrap;
+            padding: 0 6px;
+        }
+
+        /* Línea vertical de HOY */
+        .hoy-indicator {
+            position: absolute;
+            top: 56px;
+            bottom: 0;
+            border-left: 2px dashed var(--hoy-color);
+            z-index: 8;
+            pointer-events: none;
+        }
+
+        .hoy-badge {
+            position: absolute;
+            bottom: 8px;
+            left: 0;
+            transform: translateX(-50%);
+            background: var(--hoy-color);
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Leyenda inferior */
+        .legend-container {
+            margin-top: 16px;
+            padding: 14px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .legend-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .legend-item:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .legend-item.active {
+            background: var(--brand-blue);
+            border-color: var(--brand-blue);
+            color: #ffffff;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border-radius: 12px;
+            max-width: 480px;
+            width: 100%;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            border-top: 4px solid var(--brand-blue);
+        }
+
+        .modal-card h3 {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+        }
+
+        .modal-row {
+            font-size: 13px;
+            padding: 7px 0;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--text-secondary);
+        }
+
+        .modal-row strong { color: var(--text-primary); }
+        .modal-row span { text-align: right; }
+
+        .modal-notes {
+            margin-top: 14px;
+            padding: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .modal-close {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .toolbar, .header-actions, .modal-overlay { display: none !important; }
+            body { zoom: 0.65 !important; background: #ffffff; padding: 0; }
+            .main-container { max-width: none !important; padding: 0; margin-top: 12px; }
+            .gantt-card { overflow: visible !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-banner">
+        <div class="logo-container">
+            <img src="logoU.png" alt="Logo Unifrutti" style="height: 44px;"
+                 onerror="this.onerror=null; this.outerHTML='<span style=\'color:#e11d2a; font-weight:800; font-size:21px; letter-spacing:-0.5px;\'>unifrutti</span>';">
+            <div class="logo-divider"></div>
+        </div>
+        <div class="title-container">
+            <div class="dept-tag" id="projectDept">TI · RR. HH. · CONTABILIDAD</div>
+            <h1 id="projectTitle">Cronograma Centralización</h1>
+            <p id="projectSubtitle">Plan  2026</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn" onclick="toggleAllPhases()">Contraer / Expandir fases</button>
+            <button class="btn btn-primary" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- KPIs ejecutivos -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Actividades</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="kpiTotal">0</span>
+                    <span class="kpi-sub" id="kpiVisible">visibles</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Realizadas</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-value green" id="kpiDone">0</span>
+                    <span class="kpi-sub" id="kpiDonePct">0%</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">En curso</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-value amber" id="kpiProgressCount">0</span>
+                    <span class="kpi-sub">activas</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Pendientes</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-value" id="kpiPending">0</span>
+                    <span class="kpi-sub">por iniciar</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Avance global</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-value blue" id="kpiGlobalAvg">0%</span>
+                </div>
+                <div class="kpi-progress-bar">
+                    <div class="kpi-progress-fill" id="kpiGlobalBar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de filtros y rango de fechas -->
+        <section class="toolbar">
+            <div class="toolbar-group">
+                <input type="text" id="searchInput" class="input-control search-box" placeholder="Buscar actividad o fase...">
+                <select id="ownerFilter" class="input-control">
+                    <option value="ALL">Todos los responsables</option>
+                </select>
+                <select id="statusFilter" class="input-control">
+                    <option value="ALL">Todos los estados</option>
+                    <option value="Realizado">Realizado</option>
+                    <option value="En curso">En curso</option>
+                    <option value="Pendiente">Pendiente</option>
+                </select>
+            </div>
+            <div class="toolbar-group">
+                <span class="date-range-label">Desde</span>
+                <input type="date" id="rangeStart" class="input-control">
+                <span class="date-range-label">Hasta</span>
+                <input type="date" id="rangeEnd" class="input-control">
+            </div>
+        </section>
+
+        <!-- Tablero Gantt -->
+        <section class="gantt-card" id="ganttCard">
+            <div class="gantt-grid" id="ganttGrid"></div>
+        </section>
+
+        <!-- Leyenda interactiva -->
+        <section class="legend-container">
+            <span class="legend-title">Responsables (clic para filtrar)</span>
+            <div class="legend" id="legendBox"></div>
+        </section>
+    </main>
+
+    <!-- Modal de detalle -->
+    <div class="modal-overlay" id="taskModal" onclick="if(event.target === this) closeModal()">
+        <div class="modal-card">
+            <h3 id="modalTitle">Actividad</h3>
+            <div class="modal-row"><strong>Fase</strong> <span id="modalPhase"></span></div>
+            <div class="modal-row"><strong>Responsable</strong> <span id="modalOwner"></span></div>
+            <div class="modal-row"><strong>Fechas</strong> <span id="modalDates"></span></div>
+            <div class="modal-row"><strong>Estado</strong> <span id="modalStatus"></span></div>
+            <div class="modal-row"><strong>Avance</strong> <span id="modalProgress"></span></div>
+            <div class="modal-notes" id="modalNotes"></div>
+            <button class="btn btn-primary modal-close" onclick="closeModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            dept: "TI · RR. HH. · CONTABILIDAD",
+            title: "Cronograma de Homologación y Centralización",
+            subtitle: "Plan Operativo — Diciembre 2026",
+            startDate: "2026-12-14",
+            endDate: "2026-12-22", // Límite exacto por defecto
+            customToday: null      // Ej: "2026-12-16" para fijar la línea de HOY
+        };
+
+        const OWNERS = {
+            "TI": "#1e4587",
+            "RR. HH.": "#0f7648",
+            "Contabilidad": "#b45309",
+            "TI / RR. HH.": "#2563eb",
+            "TI / RR. HH. / Contabilidad": "#e11d2a",
+            "TI / Data Architect": "#475569"
+        };
+
+        const TASKS = [
+            { id: 1, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "1. Recepción de información inicial", owner: "RR. HH.", start: "2026-12-14", end: "2026-12-14", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 2, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "2. Revisión de procesos y diagnóstico", owner: "TI", start: "2026-12-14", end: "2026-12-14", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 3, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "3. Emisión del primer informe de observaciones", owner: "TI", start: "2026-12-14", end: "2026-12-14", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 4, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "4. Verificación de configuraciones de Frusys", owner: "TI", start: "2026-12-15", end: "2026-12-15", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 5, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "5. Identificación de datos y configuraciones faltantes", owner: "TI", start: "2026-12-15", end: "2026-12-15", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 6, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "6. Revisión de estructura y formato de información", owner: "TI / RR. HH.", start: "2026-12-15", end: "2026-12-15", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 7, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "7. Emisión del segundo informe de observaciones", owner: "TI", start: "2026-12-15", end: "2026-12-15", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 8, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "8. Reunión con las áreas involucradas", owner: "TI / RR. HH. / Contabilidad", start: "2026-12-16", end: "2026-12-16", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 9, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "9. Entrega de cuentas contables de empresas de Olmos", owner: "Contabilidad", start: "2026-12-16", end: "2026-12-16", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
+            { id: 10, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "10. Recepción y asignación de cuentas contables en tablas maestras", owner: "RR. HH.", start: "2026-12-16", end: "2026-12-16", progress: 20, status: "En curso", notes: "Consolidación a cargo de RR. HH." },
+            { id: 11, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "11. Culminación de configuraciones requeridas", owner: "RR. HH.", start: "2026-12-16", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Ajustes finales previos a la carga masiva." },
+            { id: 12, phase: "FASE 3: Cargas Masivas, Réplica y Simulación", name: "12. Cargas masivas y validación de configuraciones", owner: "TI", start: "2026-12-17", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Carga y verificación técnica en base de datos." },
+            { id: 13, phase: "FASE 3: Cargas Masivas, Réplica y Simulación", name: "13. Solicitud de réplica de información", owner: "TI / Data Architect", start: "2026-12-17", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Coordinación de réplica de entorno." },
+            { id: 14, phase: "FASE 3: Cargas Masivas, Réplica y Simulación", name: "14. Simulación en ambiente no productivo", owner: "TI", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Pruebas integrales previas a la ejecución oficial." },
+            { id: 15, phase: "FASE 4: Centralización y Validación", name: "15. Ejecución de centralización del mes de enero", owner: "TI", start: "2026-12-17", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Ejecución oficial de centralización contable de enero." },
+            { id: 16, phase: "FASE 4: Centralización y Validación", name: "16. Validación de resultados de centralización", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Revisión y conformidad de los resultados obtenidos." },
+            { id: 17, phase: "FASE 4: Centralización y Validación", name: "17. Carga y validación de meses posteriores a junio", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Fecha de finalización por definir según avance." },
+            { id: 18, phase: "FASE 4: Centralización y Validación", name: "18. Revisar información final y emitir informe de status", owner: "TI / RR. HH. / Contabilidad", start: "2026-12-21", end: "2026-12-21", progress: 0, status: "Pendiente", notes: "Entrega aún por definir." },
+            { id: 19, phase: "FASE 5: Validación y cierre", name: "19. Levantamiento de observaciones finales", owner: "TI", start: "2026-12-21", end: null, progress: 0, status: "Pendiente", notes: "Fecha fin por definir." }
+        ];
+
+        const collapsedPhases = new Set();
+
+        const parseDate = str => {
+            if (!str) return null;
+            const [y, m, d] = str.split("-").map(Number);
+            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        };
+
+        const formatShort = d => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit" });
+        const dayNames = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+        const monthShort = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+        function getDaysArray(startStr, endStr) {
+            const arr = [];
+            const start = parseDate(startStr);
+            const end = parseDate(endStr);
+            if (!start || !end || start > end) return arr;
+
+            let dt = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+            const endMs = end.getTime();
+            while (dt.getTime() <= endMs) {
+                arr.push(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+                dt.setDate(dt.getDate() + 1);
+            }
+            return arr;
+        }
+
+        function updateLegendActiveState(selectedOwner) {
+            document.querySelectorAll(".legend-item").forEach(el => {
+                el.classList.toggle("active", el.dataset.owner === selectedOwner);
+            });
+        }
+
+        function toggleAllPhases() {
+            const allPhases = [...new Set(TASKS.map(t => t.phase))];
+            const allCollapsed = allPhases.every(p => collapsedPhases.has(p));
+            if (allCollapsed) {
+                collapsedPhases.clear();
+            } else {
+                allPhases.forEach(p => collapsedPhases.add(p));
+            }
+            renderGantt();
+        }
+
+        function initFilters() {
+            document.getElementById("projectDept").textContent = CONFIG.dept;
+            document.getElementById("projectTitle").textContent = CONFIG.title;
+            document.getElementById("projectSubtitle").textContent = CONFIG.subtitle;
+
+            const startInput = document.getElementById("rangeStart");
+            const endInput = document.getElementById("rangeEnd");
+            startInput.value = CONFIG.startDate;
+            endInput.value = CONFIG.endDate;
+
+            const ownerSelect = document.getElementById("ownerFilter");
+            const legendBox = document.getElementById("legendBox");
+
+            const allOwners = Array.from(new Set([
+                ...Object.keys(OWNERS),
+                ...TASKS.map(t => t.owner)
+            ]));
+
+            allOwners.forEach(owner => {
+                const opt = document.createElement("option");
+                opt.value = owner;
+                opt.textContent = owner;
+                ownerSelect.appendChild(opt);
+
+                const item = document.createElement("div");
+                item.className = "legend-item";
+                item.dataset.owner = owner;
+                const dotColor = OWNERS[owner] || "#1e4587";
+                item.innerHTML = `<span class="legend-dot" style="background:${dotColor}"></span> ${owner}`;
+                item.onclick = () => {
+                    ownerSelect.value = (ownerSelect.value === owner) ? "ALL" : owner;
+                    updateLegendActiveState(ownerSelect.value);
+                    renderGantt();
+                };
+                legendBox.appendChild(item);
+            });
+
+            document.getElementById("searchInput").addEventListener("input", renderGantt);
+            ownerSelect.addEventListener("change", () => {
+                updateLegendActiveState(ownerSelect.value);
+                renderGantt();
+            });
+            document.getElementById("statusFilter").addEventListener("change", renderGantt);
+
+            startInput.addEventListener("change", () => {
+                if (startInput.value && endInput.value && startInput.value <= endInput.value) {
+                    CONFIG.startDate = startInput.value;
+                    renderGantt();
+                }
+            });
+
+            endInput.addEventListener("change", () => {
+                if (startInput.value && endInput.value && startInput.value <= endInput.value) {
+                    CONFIG.endDate = endInput.value;
+                    renderGantt();
+                }
+            });
+
+            document.addEventListener("keydown", e => {
+                if (e.key === "Escape") closeModal();
+            });
+            window.addEventListener("resize", renderGantt);
+        }
+
+        function updateKPIs(filtered) {
+            const total = filtered.length;
+            const done = filtered.filter(t => t.status === "Realizado").length;
+            const inProgress = filtered.filter(t => t.status === "En curso").length;
+            const pending = filtered.filter(t => t.status === "Pendiente").length;
+            const avg = total > 0 ? Math.round(filtered.reduce((sum, t) => sum + t.progress, 0) / total) : 0;
+
+            document.getElementById("kpiTotal").textContent = total;
+            document.getElementById("kpiVisible").textContent = `de ${TASKS.length}`;
+            document.getElementById("kpiDone").textContent = done;
+            document.getElementById("kpiDonePct").textContent = total > 0 ? `${Math.round((done / total) * 100)}%` : "0%";
+            document.getElementById("kpiProgressCount").textContent = inProgress;
+            document.getElementById("kpiPending").textContent = pending;
+            document.getElementById("kpiGlobalAvg").textContent = `${avg}%`;
+            document.getElementById("kpiGlobalBar").style.width = `${avg}%`;
+        }
+
+        function renderGantt() {
+            const grid = document.getElementById("ganttGrid");
+            const cardEl = document.getElementById("ganttCard");
+            grid.innerHTML = "";
+
+            const days = getDaysArray(CONFIG.startDate, CONFIG.endDate);
+            const totalDays = Math.max(1, days.length);
+            const startObj = parseDate(CONFIG.startDate);
+            const endObj = parseDate(CONFIG.endDate);
+
+            const labelColWidth = 390;
+            const minDayWidth = 54;
+
+            const cardInnerWidth = Math.max(700, cardEl.clientWidth);
+            const availableForDays = Math.max(260, cardInnerWidth - labelColWidth);
+            const dynamicDayWidth = Math.max(minDayWidth, Math.floor(availableForDays / totalDays));
+            const totalDaysWidth = totalDays * dynamicDayWidth;
+
+            grid.style.width = `${labelColWidth + totalDaysWidth}px`;
+            grid.style.gridTemplateColumns = `${labelColWidth}px repeat(${totalDays}, ${dynamicDayWidth}px)`;
+
+            // Líneas verticales de la grilla
+            const linesContainer = document.createElement("div");
+            linesContainer.className = "grid-lines-container";
+            linesContainer.style.left = `${labelColWidth}px`;
+            linesContainer.style.width = `${totalDaysWidth}px`;
+            linesContainer.style.gridTemplateColumns = `repeat(${totalDays}, ${dynamicDayWidth}px)`;
+
+            days.forEach((d, idx) => {
+                const line = document.createElement("div");
+                const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                line.className = "grid-vertical-line" + (isWeekend ? " weekend" : "");
+                if (idx === totalDays - 1) line.style.borderRight = "none";
+                linesContainer.appendChild(line);
+            });
+            grid.appendChild(linesContainer);
+
+            // Cabecera
+            const emptyHead = document.createElement("div");
+            emptyHead.className = "header-cell empty-header";
+            emptyHead.innerHTML = `<span>ACTIVIDAD / RESPONSABLE</span><span>FECHA</span>`;
+            grid.appendChild(emptyHead);
+
+            const todayObj = CONFIG.customToday ? parseDate(CONFIG.customToday) : new Date();
+            todayObj.setHours(0, 0, 0, 0);
+
+            const dayHeaders = [];
+            let todayIndex = -1;
+
+            days.forEach((d, idx) => {
+                const head = document.createElement("div");
+                const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                const isToday = d.getTime() === todayObj.getTime();
+                if (isToday) todayIndex = idx;
+
+                head.className = "header-cell day-header" + (isWeekend ? " weekend" : "") + (isToday ? " is-today" : "");
+                const dayNum = String(d.getDate()).padStart(2, "0");
+                head.innerHTML = `
+                    <span class="d-name">${dayNames[d.getDay()]}</span>
+                    <span class="d-num">${dayNum}</span>
+                    <span class="d-month">${monthShort[d.getMonth()]}</span>
+                `;
+                grid.appendChild(head);
+                dayHeaders.push(head);
+            });
+
+            // Filtrado
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            const ownerVal = document.getElementById("ownerFilter").value;
+            const statusVal = document.getElementById("statusFilter").value;
+
+            const filtered = TASKS.filter(t => {
+                const matchSearch = t.name.toLowerCase().includes(search) || t.phase.toLowerCase().includes(search) || t.owner.toLowerCase().includes(search);
+                const matchOwner = ownerVal === "ALL" || t.owner === ownerVal;
+                const matchStatus = statusVal === "ALL" || t.status === statusVal;
+                return matchSearch && matchOwner && matchStatus;
+            });
+
+            updateKPIs(filtered);
+
+            // Agrupar por fase para evitar cabeceras vacías y calcular avance de fase
+            const grouped = new Map();
+            filtered.forEach(task => {
+                if (!grouped.has(task.phase)) grouped.set(task.phase, []);
+                grouped.get(task.phase).push(task);
+            });
+
+            let rowIndex = 0;
+
+            grouped.forEach((tasksInPhase, phaseName) => {
+                const phaseAvg = Math.round(tasksInPhase.reduce((s, t) => s + t.progress, 0) / tasksInPhase.length);
+                const isCollapsed = collapsedPhases.has(phaseName);
+
+                const sec = document.createElement("div");
+                sec.className = "section-header" + (isCollapsed ? " collapsed" : "");
+                sec.innerHTML = `
+                    <span class="section-title">
+                        <span class="section-chevron">▼</span>
+                        ${phaseName}
+                    </span>
+                    <span class="section-meta">
+                        <span class="phase-pill">${tasksInPhase.length} ${tasksInPhase.length === 1 ? "tarea" : "tareas"}</span>
+                        <span class="phase-pill">Avance: ${phaseAvg}%</span>
+                    </span>
+                `;
+                sec.onclick = () => {
+                    if (collapsedPhases.has(phaseName)) {
+                        collapsedPhases.delete(phaseName);
+                    } else {
+                        collapsedPhases.add(phaseName);
+                    }
+                    renderGantt();
+                };
+                grid.appendChild(sec);
+
+                if (isCollapsed) return;
+
+                tasksInPhase.forEach(task => {
+                    const isOpenEnd = !task.end;
+                    const rawStart = parseDate(task.start);
+                    const rawEnd = isOpenEnd ? endObj : parseDate(task.end);
+
+                    const clampedStart = rawStart < startObj ? startObj : rawStart;
+                    const clampedEnd = rawEnd > endObj ? endObj : rawEnd;
+
+                    const startOffset = Math.round((clampedStart - startObj) / 86400000);
+                    const endOffset = Math.round((clampedEnd - startObj) / 86400000);
+
+                    const colStart = startOffset + 2;
+                    const colEnd = endOffset + 3;
+
+                    const dateLabel = isOpenEnd
+                        ? `${formatShort(rawStart)} - P/D`
+                        : (task.start === task.end ? formatShort(rawStart) : `${formatShort(rawStart)} - ${formatShort(rawEnd)}`);
+
+                    const color = OWNERS[task.owner] || "#1e4587";
+
+                    const label = document.createElement("div");
+                    label.className = "task-label" + (rowIndex % 2 === 1 ? " alt" : "");
+                    label.style.setProperty("--accent-color", color);
+                    label.innerHTML = `
+                        <div class="task-info">
+                            <span class="task-name">${task.name}</span>
+                            <span class="task-sub">${task.owner} · ${task.status}</span>
+                        </div>
+                        <span class="task-dates">${dateLabel}</span>
+                    `;
+                    const realDuration = Math.max(1, Math.round((rawEnd - rawStart) / 86400000) + 1);
+                    label.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`);
+                    grid.appendChild(label);
+
+                    const visibleInRange = clampedStart <= clampedEnd && startOffset < totalDays && endOffset >= 0;
+
+                    if (visibleInRange && colEnd > colStart) {
+                        const preSpacerCount = colStart - 2;
+                        if (preSpacerCount > 0) {
+                            const preSpacer = document.createElement("div");
+                            preSpacer.className = "bar-row-bg";
+                            preSpacer.style.gridColumn = `2 / ${colStart}`;
+                            grid.appendChild(preSpacer);
+                        }
+
+                        const track = document.createElement("div");
+                        track.className = "bar-row-bg";
+                        track.style.gridColumn = `${colStart} / ${colEnd}`;
+
+                        const bar = document.createElement("div");
+                        bar.className = "bar" + (isOpenEnd ? " open-end" : "");
+                        bar.style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
+                        bar.title = `${task.name}\nResponsable: ${task.owner}\nEstado: ${task.status} (${task.progress}%)`;
+
+                        const barLabel = isOpenEnd ? "Por definir" : `${task.progress}%`;
+                        bar.innerHTML = `
+                            <div class="bar-progress" style="width:${task.progress}%"></div>
+                            <span class="bar-text">${barLabel}</span>
+                        `;
+                        bar.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`);
+                        track.appendChild(bar);
+                        grid.appendChild(track);
+
+                        if (colEnd < totalDays + 2) {
+                            const postSpacer = document.createElement("div");
+                            postSpacer.className = "bar-row-bg";
+                            postSpacer.style.gridColumn = `${colEnd} / -1`;
+                            grid.appendChild(postSpacer);
+                        }
+                    } else {
+                        const fullSpacer = document.createElement("div");
+                        fullSpacer.className = "bar-row-bg";
+                        fullSpacer.style.gridColumn = `2 / -1`;
+                        grid.appendChild(fullSpacer);
+                    }
+
+                    rowIndex++;
+                });
+            });
+
+            // Línea de HOY exacta
+            if (todayIndex >= 0 && dayHeaders[todayIndex]) {
+                const gridRect = grid.getBoundingClientRect();
+                const todayRect = dayHeaders[todayIndex].getBoundingClientRect();
+                const centerX = (todayRect.left - gridRect.left) + (todayRect.width / 2);
+
+                const hoyLine = document.createElement("div");
+                hoyLine.className = "hoy-indicator";
+                hoyLine.style.left = `${centerX}px`;
+                hoyLine.innerHTML = `<div class="hoy-badge">HOY</div>`;
+                grid.appendChild(hoyLine);
+            }
+        }
+
+        function openModal(task, durationText) {
+            document.getElementById("modalTitle").textContent = task.name;
+            document.getElementById("modalPhase").textContent = task.phase;
+            document.getElementById("modalOwner").textContent = task.owner;
+            document.getElementById("modalDates").textContent = task.end
+                ? `${task.start} al ${task.end} (${durationText})`
+                : `${task.start} — Fin por definir`;
+            document.getElementById("modalStatus").textContent = task.status;
+            document.getElementById("modalProgress").textContent = `${task.progress}%`;
+            document.getElementById("modalNotes").textContent = task.notes || "Sin observaciones.";
+            document.getElementById("taskModal").classList.add("show");
+        }
+
+        function closeModal() {
+            document.getElementById("taskModal").classList.remove("show");
+        }
+
+        initFilters();
+        renderGantt();
+    </script>
+</body>
+</html>
