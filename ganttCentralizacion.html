@@ -473,6 +473,10 @@
             background: #fcfdff;
         }
 
+        .task-label.is-overdue {
+            background: #fffafa;
+        }
+
         .task-info {
             display: flex;
             flex-direction: column;
@@ -506,6 +510,22 @@
             flex-shrink: 0;
         }
 
+        /* Insignia de alerta en el nombre de la tarea */
+        .badge-overdue {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
         /* Pista y barra del Gantt */
         .bar-row-bg {
             border-bottom: 1px solid #edf2f7;
@@ -535,6 +555,10 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
             filter: brightness(1.05);
+        }
+
+        .bar.is-overdue {
+            box-shadow: 0 0 0 2px #dc2626, 0 3px 8px rgba(220, 38, 38, 0.25);
         }
 
         .bar.open-end {
@@ -861,7 +885,7 @@
             { id: 7, phase: "FASE 1: Diagnóstico y Revisión Inicial", name: "7. Emisión del segundo informe de observaciones", owner: "TI", start: "2026-12-15", end: "2026-12-15", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
             { id: 8, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "8. Reunión con las áreas involucradas", owner: "TI / RR. HH. / Contabilidad", start: "2026-12-16", end: "2026-12-16", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
             { id: 9, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "9. Entrega de cuentas contables de empresas de Olmos", owner: "Contabilidad", start: "2026-12-16", end: "2026-12-16", progress: 100, status: "Realizado", notes: "Actividad concluida según programación." },
-            { id: 10, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "10. Recepción y asignación de cuentas contables en tablas maestras", owner: "RR. HH.", start: "2026-12-16", end: "2026-12-16", progress: 20, status: "En curso", notes: "Consolidación a cargo de RR. HH." },
+            { id: 10, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "10. Recepción y asignación de cuentas contables en tablas maestras", owner: "RR. HH.", start: "2026-12-16", end: "2026-12-17", progress: 20, status: "En curso", notes: "Consolidación a cargo de RR. HH." },
             { id: 11, phase: "FASE 2: Alineación, Cuentas y Configuraciones", name: "11. Culminación de configuraciones requeridas", owner: "RR. HH.", start: "2026-12-16", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Ajustes finales previos a la carga masiva." },
             { id: 12, phase: "FASE 3: Cargas Masivas, Réplica y Simulación", name: "12. Cargas masivas (posteriores a junio) y validación de configuraciones", owner: "TI", start: "2026-12-17", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Carga y verificación técnica en base de datos." },
             { id: 13, phase: "FASE 3: Cargas Masivas, Réplica y Simulación", name: "13. Solicitud de réplica de información", owner: "TI / Data Architect", start: "2026-12-17", end: "2026-12-17", progress: 0, status: "Pendiente", notes: "Coordinación de réplica de entorno." },
@@ -870,8 +894,8 @@
             { id: 16, phase: "FASE 4: Centralización", name: "16. Validación de resultados de centralización", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Revisión y conformidad de los resultados obtenidos." },
             { id: 17, phase: "FASE 4: Centralización", name: "17. Carga y ejecución de centralización de meses posteriores", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Fecha de finalización por definir según avance." },
             { id: 18, phase: "FASE 5: Validación y cierre", name: "18. Revisar información final", owner: "TI / RR. HH. / Contabilidad", start: "2026-12-21", end: "2026-12-21", progress: 0, status: "Pendiente", notes: "Entrega aún por definir." },
-            { id: 19, phase: "FASE 5: Validación y cierre", name: "19. Levantamiento de observaciones finales", owner: "TI", start: "2026-12-21", /*end: null*/end:"2026-12-21", progress: 0, status: "Pendiente", notes: "Aún por realizar." },
-            { id: 20, phase: "FASE 5: Validación y cierre", name: "20. Emitir informe final", owner: "TI", start: "2026-12-21", /*end: null*/end:"2026-12-21", progress: 0, status: "Pendiente", notes: "Aún por realizar." }
+            { id: 19, phase: "FASE 5: Validación y cierre", name: "19. Levantamiento de observaciones finales", owner: "TI", start: "2026-12-21", end: "2026-12-21", progress: 0, status: "Pendiente", notes: "Aún por realizar." },
+            { id: 20, phase: "FASE 5: Validación y cierre", name: "20. Emitir informe final", owner: "TI", start: "2026-12-21", end: "2026-12-21", progress: 0, status: "Pendiente", notes: "Aún por realizar." }
         ];
 
         const collapsedPhases = new Set();
@@ -1121,6 +1145,14 @@
                     const rawStart = parseDate(task.start);
                     const rawEnd = isOpenEnd ? endObj : parseDate(task.end);
 
+                    // Determinar si la actividad está atrasada respecto a la fecha de referencia ("HOY")
+                    const isCompleted = task.status === "Realizado" || task.progress >= 100;
+                    const isOverdue = !isOpenEnd && !isCompleted && rawEnd < todayObj;
+                    const daysLate = isOverdue ? Math.round((todayObj - rawEnd) / 86400000) : 0;
+                    const overdueTooltip = isOverdue
+                        ? `ATRASADA: venció el ${task.end} (${daysLate} día${daysLate === 1 ? "" : "s"} de retraso) · Avance: ${task.progress}%`
+                        : null;
+
                     const clampedStart = rawStart < startObj ? startObj : rawStart;
                     const clampedEnd = rawEnd > endObj ? endObj : rawEnd;
 
@@ -1137,17 +1169,23 @@
                     const color = OWNERS[task.owner] || "#1e4587";
 
                     const label = document.createElement("div");
-                    label.className = "task-label" + (rowIndex % 2 === 1 ? " alt" : "");
-                    label.style.setProperty("--accent-color", color);
+                    label.className = "task-label" + (rowIndex % 2 === 1 ? " alt" : "") + (isOverdue ? " is-overdue" : "");
+                    label.style.setProperty("--accent-color", isOverdue ? "#dc2626" : color);
+                    if (overdueTooltip) label.title = overdueTooltip;
+
+                    const overdueBadge = isOverdue
+                        ? `<span class="badge-overdue" title="${overdueTooltip}">⚠ Atrasada (${daysLate}d)</span>`
+                        : "";
+
                     label.innerHTML = `
                         <div class="task-info">
-                            <span class="task-name">${task.name}</span>
-                            <span class="task-sub">${task.owner} · ${task.status}</span>
+                            <span class="task-name">${task.name}${overdueBadge}</span>
+                            <span class="task-sub">${task.owner} · ${task.status}${isOverdue ? " · Vencida" : ""}</span>
                         </div>
                         <span class="task-dates">${dateLabel}</span>
                     `;
                     const realDuration = Math.max(1, Math.round((rawEnd - rawStart) / 86400000) + 1);
-                    label.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`);
+                    label.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`, isOverdue, daysLate);
                     grid.appendChild(label);
 
                     const visibleInRange = clampedStart <= clampedEnd && startOffset < totalDays && endOffset >= 0;
@@ -1166,16 +1204,18 @@
                         track.style.gridColumn = `${colStart} / ${colEnd}`;
 
                         const bar = document.createElement("div");
-                        bar.className = "bar" + (isOpenEnd ? " open-end" : "");
+                        bar.className = "bar" + (isOpenEnd ? " open-end" : "") + (isOverdue ? " is-overdue" : "");
                         bar.style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
-                        bar.title = `${task.name}\nResponsable: ${task.owner}\nEstado: ${task.status} (${task.progress}%)`;
+                        bar.title = isOverdue
+                            ? `${overdueTooltip}\n${task.name}\nResponsable: ${task.owner}`
+                            : `${task.name}\nResponsable: ${task.owner}\nEstado: ${task.status} (${task.progress}%)`;
 
-                        const barLabel = isOpenEnd ? "Por definir" : `${task.progress}%`;
+                        const barLabel = isOpenEnd ? "Por definir" : (isOverdue ? `⚠ ${task.progress}%` : `${task.progress}%`);
                         bar.innerHTML = `
                             <div class="bar-progress" style="width:${task.progress}%"></div>
                             <span class="bar-text">${barLabel}</span>
                         `;
-                        bar.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`);
+                        bar.onclick = () => openModal(task, isOpenEnd ? "Por definir" : `${realDuration} día${realDuration > 1 ? "s" : ""}`, isOverdue, daysLate);
                         track.appendChild(bar);
                         grid.appendChild(track);
 
@@ -1210,14 +1250,16 @@
             }
         }
 
-        function openModal(task, durationText) {
+        function openModal(task, durationText, isOverdue = false, daysLate = 0) {
             document.getElementById("modalTitle").textContent = task.name;
             document.getElementById("modalPhase").textContent = task.phase;
             document.getElementById("modalOwner").textContent = task.owner;
             document.getElementById("modalDates").textContent = task.end
                 ? `${task.start} al ${task.end} (${durationText})`
                 : `${task.start} — Fin por definir`;
-            document.getElementById("modalStatus").textContent = task.status;
+            document.getElementById("modalStatus").textContent = isOverdue
+                ? `${task.status} (Atrasada por ${daysLate} día${daysLate === 1 ? "" : "s"})`
+                : task.status;
             document.getElementById("modalProgress").textContent = `${task.progress}%`;
             document.getElementById("modalNotes").textContent = task.notes || "Sin observaciones.";
             document.getElementById("taskModal").classList.add("show");
@@ -1232,3 +1274,4 @@
     </script>
 </body>
 </html>
+```[cite: 3]
