@@ -51,6 +51,9 @@
         }
 
         /* Header superior */
+        /*.header-actions .btn-primary {
+    display: none;
+    }*/
         .top-banner {
             background-color: var(--bg-surface);
             border-bottom: 1px solid var(--border-color);
@@ -835,7 +838,7 @@
             title: "Cronograma de Centralización",
             subtitle: "Plan Operativo 2026",
             startDate: "2026-12-14",
-            endDate: "2026-12-22", // Límite exacto por defecto
+            endDate: "2026-12-21", // Límite exacto por defecto
             customToday: null      // Ej: "2026-12-16" para fijar la línea de HOY
         };
 
@@ -867,7 +870,7 @@
             { id: 16, phase: "FASE 4: Centralización y Validación", name: "16. Validación de resultados de centralización", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Revisión y conformidad de los resultados obtenidos." },
             { id: 17, phase: "FASE 4: Centralización y Validación", name: "17. Carga y validación de meses posteriores a junio", owner: "TI / RR. HH.", start: "2026-12-17", end: "2026-12-18", progress: 0, status: "Pendiente", notes: "Fecha de finalización por definir según avance." },
             { id: 18, phase: "FASE 4: Centralización y Validación", name: "18. Revisar información final y emitir informe de status", owner: "TI / RR. HH. / Contabilidad", start: "2026-12-21", end: "2026-12-21", progress: 0, status: "Pendiente", notes: "Entrega aún por definir." },
-            { id: 19, phase: "FASE 5: Validación y cierre", name: "19. Levantamiento de observaciones finales", owner: "TI", start: "2026-12-21", end: null, progress: 0, status: "Pendiente", notes: "Fecha fin por definir." }
+            { id: 19, phase: "FASE 5: Validación y cierre", name: "19. Levantamiento de observaciones finales", owner: "TI", start: "2026-12-21", /*end: null*/end:"2026-12-21", progress: 0, status: "Pendiente", notes: "Fecha fin por definir." }
         ];
 
         const collapsedPhases = new Set();
